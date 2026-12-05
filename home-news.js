@@ -3,10 +3,48 @@ const newsOpen = document.getElementById('home-news-open');
 if (newsOpen) {
   const poster = document.getElementById('home-poster-view');
   const news = document.getElementById('home-news');
-  const newsBack = document.getElementById('home-news-back');
+  const newsText = news.querySelector('[data-news-text]');
+  const fullText = newsText?.textContent ?? '';
+  let typingFrame = 0;
   const newsTitle = document.getElementById('home-news-title');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   newsOpen.hidden = false;
+
+  function typeNews() {
+    if (!newsText || reducedMotion.matches) return;
+    const characters = Array.from(fullText);
+    const words = fullText.trim().split(/\s+/u).length;
+    const duration = words / 210 * 60000;
+    const start = performance.now();
+    const typed = document.createElement('span');
+    typed.setAttribute('aria-hidden', 'true');
+    const text = document.createTextNode('');
+    typed.append(text);
+    const accessibleText = document.createElement('span');
+    accessibleText.className = 'home-news-readable';
+    accessibleText.textContent = fullText;
+    newsText.replaceChildren(accessibleText, typed);
+
+    let written = 0;
+    function typeFrame(now) {
+      if (reducedMotion.matches) {
+        newsText.textContent = fullText;
+        return;
+      }
+      const end = Math.min(characters.length, 1 + Math.floor((now - start) / duration * characters.length));
+      if (end > written) {
+        text.appendData(characters.slice(written, end).join(''));
+        written = end;
+      }
+      if (written < characters.length) {
+        typingFrame = requestAnimationFrame(typeFrame);
+      } else {
+        newsText.textContent = fullText;
+      }
+    }
+
+    typingFrame = requestAnimationFrame(typeFrame);
+  }
 
   newsOpen.addEventListener('click', async () => {
     newsOpen.disabled = true;
@@ -20,11 +58,14 @@ if (newsOpen) {
     poster.hidden = true;
     news.hidden = false;
     newsOpen.setAttribute('aria-expanded', 'true');
+    typeNews();
     newsTitle.focus({ preventScroll: true });
     if (!reducedMotion.matches) news.animate({ opacity: [0, 1] }, { duration: 420, easing: 'ease-out' });
   });
 
-  newsBack.addEventListener('click', () => {
+  function returnToPoster() {
+    cancelAnimationFrame(typingFrame);
+    if (newsText) newsText.textContent = fullText;
     news.hidden = true;
     poster.classList.remove('home-poster-wipe');
     poster.getAnimations().forEach(animation => animation.cancel());
@@ -32,6 +73,10 @@ if (newsOpen) {
     newsOpen.disabled = false;
     newsOpen.setAttribute('aria-expanded', 'false');
     newsOpen.focus();
+  }
+
+  news.querySelectorAll('[data-news-back]').forEach(button => {
+    button.addEventListener('click', returnToPoster);
   });
 }
 

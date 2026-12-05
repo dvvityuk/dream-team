@@ -21,12 +21,15 @@ layout_start('Главная — Dream Team', 'home');
       </div>
       <?php $news = home_news(); ?>
       <section id="home-news" class="home-news" aria-labelledby="home-news-title" hidden>
+        <button type="button" class="btn home-news-back-top" data-news-back>Вернуться к постеру</button>
         <img class="home-news-banner" src="<?= asset_href('img/superhero_news.png') ?>"
              width="2172" height="724" alt="Новости в Qstore">
         <h2 id="home-news-title" tabindex="-1">Новостная лента</h2>
-        <div class="home-news-feed"><p><?= $news !== '' ? htmlspecialchars($news, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : 'Пока новостей нет.' ?></p></div>
+        <div class="home-news-feed">
+          <p<?= $news !== '' ? ' data-news-text' : '' ?>><?= $news !== '' ? htmlspecialchars($news, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : 'Пока новостей нет.' ?></p>
+        </div>
         <div class="home-news-actions">
-          <button id="home-news-back" type="button" class="btn ghost">Вернуться к постеру</button>
+          <button data-news-back type="button" class="btn ghost">Вернуться к постеру</button>
         </div>
       </section>
     </main>
