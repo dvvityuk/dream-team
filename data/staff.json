@@ -99,8 +99,7 @@
             }
         },
         {
-            "id": "de18c9de0ce65ae2",
-            "lastName": "Оболгана",
+            "lastName": "Облогина",
             "firstName": "Юлия",
             "position": "JSE",
             "image": "images\/dea17315d8f9968d.jpg",
@@ -108,19 +107,8 @@
                 "iqos": "",
                 "client": "",
                 "flavor": ""
-            }
-        },
-        {
-            "lastName": "Батозский",
-            "firstName": "Никита",
-            "position": "SSE",
-            "image": "images\/9fa4fb7c9e61116b.jpg",
-            "answers": {
-                "iqos": "",
-                "client": "",
-                "flavor": ""
             },
-            "id": "eba264e124f32bd4"
+            "id": "de18c9de0ce65ae2"
         }
     ]
 }
