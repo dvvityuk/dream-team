@@ -3,7 +3,6 @@ document.addEventListener('DOMContentLoaded', function () {
   const isAdmin = Boolean(adminPanel);
   const employeeForm = document.getElementById('employee-form');
   const employeeList = document.getElementById('employee-list');
-  const saveJsonBtn = document.getElementById('save-json');
   const staffSelect = document.getElementById('staff-id');
   const staffPreview = document.getElementById('staff-preview');
   const headerDateElement = document.getElementById('header-date');
@@ -36,6 +35,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
   let employees = [];
   let staffPeople = [];
+  let savingDigest = false;
 
   function readEmbedded(id) {
     const node = document.getElementById(id);
@@ -104,15 +104,6 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function loadEmployeesData() {
-    fetch('get_employees.php?v=' + Date.now())
-      .then(readJson)
-      .then(function (data) {
-        if (!data) return;
-        employees = Array.isArray(data) ? data : [];
-        renderEmployeeList();
-      })
-      .catch(function () {});
-
     fetch('get_header_date.php?v=' + Date.now())
       .then(readJson)
       .then(function (data) {
@@ -302,11 +293,10 @@ document.addEventListener('DOMContentLoaded', function () {
       showNotification('Опишите достижения', 'error');
       return;
     }
-    employees.push({ staffId: staffId, achievements: achievements });
-    renderEmployeeList();
-    employeeForm.reset();
-    showPreview(staffSelect, staffPreview);
-    showNotification('Карточка добавлена. Сохраните изменения на сервере.', 'success');
+    saveDigest([...employees, { staffId, achievements }], 'Карточка добавлена', function () {
+      employeeForm.reset();
+      showPreview(staffSelect, staffPreview);
+    });
   });
 
   window.editEmployee = function (index) {
@@ -334,13 +324,15 @@ document.addEventListener('DOMContentLoaded', function () {
       showNotification('Этот сотрудник уже есть в Q digest', 'error');
       return;
     }
-    employees[index] = { staffId: staffId, achievements: achievements };
-    renderEmployeeList();
-    cancelEdit();
-    showNotification('Изменения в списке. Сохраните их на сервере.', 'success');
+    if (!employees[index]) return;
+    const updated = employees.slice();
+    updated[index] = { staffId, achievements };
+    saveDigest(updated, 'Изменения сохранены', cancelEdit);
   });
 
-  cancelEditBtn?.addEventListener('click', cancelEdit);
+  cancelEditBtn?.addEventListener('click', function () {
+    if (!savingDigest) cancelEdit();
+  });
   function cancelEdit() {
     editFormContainer.hidden = true;
     employeeForm.hidden = false;
@@ -348,35 +340,40 @@ document.addEventListener('DOMContentLoaded', function () {
     showPreview(editStaffSelect, editStaffPreview);
   }
 
-  saveJsonBtn?.addEventListener('click', function () {
-    saveJsonBtn.textContent = 'Сохранение...';
-    saveJsonBtn.disabled = true;
-    const payload = employees.map(function (employee) {
-      return { staffId: employee.staffId, achievements: employee.achievements };
+  function digestPayload(cards) {
+    return cards.map(function ({ staffId, achievements }) {
+      return { staffId, achievements };
     });
-    fetch('save_json.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
-      .then(readJson)
-      .then(function (data) {
-        if (!data) return;
-        if (data.success) {
-          showNotification('Данные сохранены', 'success');
-          loadEmployeesData();
-        } else {
-          showNotification(data.error || 'Ошибка сохранения', 'error');
-        }
-      })
-      .catch(function () {
-        showNotification('Нет соединения с сервером', 'error');
-      })
-      .finally(function () {
-        saveJsonBtn.textContent = 'Сохранить на сервере';
-        saveJsonBtn.disabled = false;
+  }
+
+  async function saveDigest(cards, message, onSaved) {
+    if (savingDigest) return;
+    savingDigest = true;
+    const controls = [employeeForm, editEmployeeForm, employeeList];
+    controls.forEach(function (element) { element.inert = true; });
+    try {
+      const response = await fetch('save_json.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cards: digestPayload(cards), previous: digestPayload(employees) })
       });
-  });
+      const data = await readJson(response);
+      if (!data) return;
+      if (!response.ok || !data.success) {
+        showNotification(data.error || 'Ошибка сохранения', 'error');
+        return;
+      }
+      employees = data.cards;
+      renderEmployeeList();
+      onSaved?.();
+      showNotification(message, 'success');
+    } catch (error) {
+      showNotification('Нет соединения с сервером', 'error');
+    } finally {
+      controls.forEach(function (element) { element.inert = false; });
+      savingDigest = false;
+    }
+  }
 
   updateDateBtn?.addEventListener('click', function () {
     const newDate = headerDateInput.value.trim();
@@ -489,11 +486,10 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 
   window.deleteEmployee = function (index) {
-    const view = employees[index] ? present(employees[index]) : { name: '' };
-    if (!confirm('Убрать из Q digest ' + view.name + '?')) return;
-    employees.splice(index, 1);
-    renderEmployeeList();
-    showNotification('Карточка убрана из списка. Сохраните изменения на сервере.', 'warning');
+    if (savingDigest || !employees[index]) return;
+    if (!confirm('Убрать из Q digest ' + present(employees[index]).name + '?')) return;
+    const updated = employees.filter(function (_, itemIndex) { return itemIndex !== index; });
+    saveDigest(updated, 'Карточка удалена', cancelEdit);
   };
 
   refreshSelects();

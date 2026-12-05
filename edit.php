@@ -51,6 +51,17 @@ layout_start('Редактирование — Q digest', 'edit');
       </form>
     </section>
 
+    <section id="home-news-editor" class="admin-panel">
+      <h2>Новостная лента</h2>
+      <form id="home-news-form" class="story-admin-form" method="post" action="save_home_news.php">
+        <input type="hidden" name="csrf" value="<?= storytelling_escape($storyToken) ?>">
+        <label for="home-news-text">Текст новостей</label>
+        <textarea id="home-news-text" name="news" rows="8" maxlength="12000"><?= htmlspecialchars(home_news(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></textarea>
+        <button type="submit" class="btn">Сохранить новости</button>
+        <p class="story-form-status" role="status"></p>
+      </form>
+    </section>
+
     <section id="staff-panel" class="admin-panel">
       <h2>Список сотрудников</h2>
       <p class="panel-note">Фамилия, имя, должность и фото. Отсюда можно добавить сотрудников в Q digest и Storytelling.</p>
@@ -77,7 +88,7 @@ layout_start('Редактирование — Q digest', 'edit');
 
     <section id="admin-panel" class="admin-panel">
       <h2>Q digest</h2>
-      <p class="panel-note">Выберите сотрудника из списка и опишите достижения. На сервер карточки попадают после «Сохранить на сервере».</p>
+      <p class="panel-note">Выберите сотрудника из списка и опишите достижения.</p>
 
       <form id="employee-form">
         <select id="staff-id" required>
@@ -105,7 +116,6 @@ layout_start('Редактирование — Q digest', 'edit');
       </div>
 
       <div id="employee-list"></div>
-      <button type="button" id="save-json" class="btn">Сохранить на сервере</button>
 
       <div class="admin-grid">
         <section class="admin-card">
@@ -141,4 +151,5 @@ layout_start('Редактирование — Q digest', 'edit');
     <script type="application/json" id="staff-bootstrap"><?= $staffJson ?></script>
     <script type="application/json" id="employees-bootstrap"><?= $employeesJson ?></script>
 <script src="<?= asset_href('story-editor.js') ?>" defer></script>
+<script src="<?= asset_href('home-news.js') ?>" defer></script>
 <?php layout_end('script.js'); ?>

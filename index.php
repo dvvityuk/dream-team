@@ -9,9 +9,25 @@ layout_start('Главная — Dream Team', 'home');
 ?>
     <main class="home-main">
       <header class="page-head home-heading">
-        <h1>Бездымное будущее<br>Супергерои в деле</h1>
+        <h1>Супергерои в деле<br>За нами бездымное будущее</h1>
       </header>
-      <img class="home-poster" src="<?= asset_href($poster) ?>"
-           <?= $size ? $size[3] : '' ?> alt="Постер команды Dream Team">
+      <div id="home-poster-view" class="home-poster-view">
+        <img class="home-poster" src="<?= asset_href($poster) ?>"
+             <?= $size ? $size[3] : '' ?> alt="Постер команды Dream Team">
+        <button id="home-news-open" class="home-news-trigger" type="button" aria-label="Открыть новости"
+                aria-controls="home-news" aria-expanded="false" hidden>
+          <img src="<?= asset_href('img/news_icon.png') ?>" alt="">
+        </button>
+      </div>
+      <?php $news = home_news(); ?>
+      <section id="home-news" class="home-news" aria-labelledby="home-news-title" hidden>
+        <img class="home-news-banner" src="<?= asset_href('img/superhero_news.png') ?>"
+             width="2172" height="724" alt="Новости в Qstore">
+        <h2 id="home-news-title" tabindex="-1">Новостная лента</h2>
+        <div class="home-news-feed"><p><?= $news !== '' ? htmlspecialchars($news, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') : 'Пока новостей нет.' ?></p></div>
+        <div class="home-news-actions">
+          <button id="home-news-back" type="button" class="btn ghost">Вернуться к постеру</button>
+        </div>
+      </section>
     </main>
-<?php layout_end(); ?>
+<?php layout_end('home-news.js'); ?>

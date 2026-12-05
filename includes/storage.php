@@ -39,6 +39,12 @@ function home_image(): string
         ? $image : 'img/team-hero-v5.webp';
 }
 
+function home_news(): string
+{
+    $path = data_dir() . '/home-news.txt';
+    return is_file($path) ? (string) file_get_contents($path) : '';
+}
+
 function store_project_image(array $file, string $prefix, int $limit, array $types): string
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || $file['size'] > $limit) {
