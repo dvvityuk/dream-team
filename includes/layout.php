@@ -87,7 +87,7 @@ function layout_start(string $title, string $active): void
   </aside>
   <div class="shell">
     <div class="shell-bar">
-      <button type="button" id="menu-toggle" class="menu-toggle" aria-label="Открыть меню">Меню</button>
+      <button type="button" id="menu-toggle" class="menu-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Открыть меню">Меню</button>
       {$themeSwitch}
     </div>
 HTML;
@@ -127,15 +127,6 @@ function layout_end(string $script = ''): void
   <script src="{$feedback}"></script>
   {$pageScript}
   <script src="{$motion}"></script>
-  <script>
-    var sidebar = document.getElementById('sidebar');
-    document.getElementById('menu-toggle')?.addEventListener('click', function () {
-      sidebar.classList.toggle('open');
-    });
-    sidebar?.querySelectorAll('a').forEach(function (link) {
-      link.addEventListener('click', function () { sidebar.classList.remove('open'); });
-    });
-  </script>
 </body>
 </html>
 HTML;

@@ -1,7 +1,8 @@
 const newsOpen = document.getElementById('home-news-open');
 
 if (newsOpen) {
-  const poster = document.getElementById('home-poster-view');
+  const posterView = document.getElementById('home-poster-view');
+  const poster = newsOpen.parentElement;
   const news = document.getElementById('home-news');
   const newsText = news.querySelector('[data-news-text]');
   const fullText = newsText?.textContent ?? '';
@@ -55,7 +56,7 @@ if (newsOpen) {
         { maskSize: '100% 0%, 100% 0%' }
       ], { duration: 620, easing: 'ease-in-out', fill: 'forwards' }).finished.catch(() => {});
     }
-    poster.hidden = true;
+    posterView.hidden = true;
     news.hidden = false;
     newsOpen.setAttribute('aria-expanded', 'true');
     typeNews();
@@ -69,7 +70,7 @@ if (newsOpen) {
     news.hidden = true;
     poster.classList.remove('home-poster-wipe');
     poster.getAnimations().forEach(animation => animation.cancel());
-    poster.hidden = false;
+    posterView.hidden = false;
     newsOpen.disabled = false;
     newsOpen.setAttribute('aria-expanded', 'false');
     newsOpen.focus();
